@@ -1,0 +1,3081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COWORK TRACE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+:root {
+  --bg-deep: #060a12;
+  --bg-base: #0b1120;
+  --bg-surface: #111827;
+  --bg-raised: #1a2332;
+  --bg-hover: #1f2b3d;
+  --border-dim: #1e293b;
+  --border-subtle: #2a3a50;
+  --border-accent: #334155;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-dim: #64748b;
+  --text-muted: #475569;
+  --cyan: #22d3ee;
+  --cyan-dim: #0e7490;
+  --cyan-glow: rgba(34, 211, 238, 0.15);
+  --purple: #a78bfa;
+  --purple-dim: #6d28d9;
+  --purple-glow: rgba(167, 139, 250, 0.1);
+  --green: #34d399;
+  --green-dim: #059669;
+  --green-glow: rgba(52, 211, 153, 0.1);
+  --amber: #fbbf24;
+  --amber-dim: #b45309;
+  --amber-glow: rgba(251, 191, 36, 0.08);
+  --red: #f87171;
+  --red-dim: #b91c1c;
+  --gold: #f59e0b;
+  --gray: #6b7280;
+  --scanline: rgba(255,255,255,0.015);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  font-size: 14px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    var(--scanline) 2px,
+    var(--scanline) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ---- SCROLLBAR ---- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--border-accent); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ---- LANDING ---- */
+#landing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+  position: relative;
+}
+
+.landing-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 20%, rgba(34,211,238,0.04), transparent),
+    radial-gradient(ellipse 60% 40% at 30% 80%, rgba(167,139,250,0.03), transparent);
+}
+
+.landing-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--text-primary);
+  position: relative;
+  z-index: 1;
+  margin-bottom: 0.25rem;
+}
+
+.landing-title span {
+  color: var(--cyan);
+  text-shadow: 0 0 30px rgba(34,211,238,0.3);
+}
+
+.landing-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 3rem;
+  position: relative;
+  z-index: 1;
+}
+
+.path-input-group {
+  display: flex;
+  gap: 0;
+  width: 100%;
+  max-width: 800px;
+  position: relative;
+  z-index: 1;
+}
+
+.path-input-group input {
+  flex: 1;
+  padding: 1rem 1.25rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.path-input-group input:focus {
+  border-color: var(--cyan-dim);
+  box-shadow: 0 0 0 3px var(--cyan-glow);
+}
+
+.path-input-group input::placeholder {
+  color: var(--text-muted);
+}
+
+.path-input-group button {
+  padding: 1rem 2rem;
+  background: var(--cyan-dim);
+  border: 1px solid var(--cyan-dim);
+  border-radius: 0 6px 6px 0;
+  color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.path-input-group button:hover {
+  background: var(--cyan);
+  color: var(--bg-deep);
+}
+
+.path-input-group button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.landing-error {
+  margin-top: 1rem;
+  color: var(--red);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- EXPLORER ---- */
+.explorer-breadcrumb {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  width: 100%;
+  max-width: 800px;
+  flex-wrap: wrap;
+}
+
+.breadcrumb-segment {
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  border-radius: 3px;
+  transition: color 0.15s, background 0.15s;
+}
+
+.breadcrumb-segment:hover {
+  color: var(--cyan);
+  background: var(--bg-raised);
+}
+
+.breadcrumb-segment.active {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.breadcrumb-segment.active:hover {
+  color: var(--text-secondary);
+  background: transparent;
+}
+
+.breadcrumb-sep {
+  color: var(--text-muted);
+  font-size: 0.6rem;
+}
+
+.explorer {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 800px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  overflow: hidden;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.explorer-loading {
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+}
+
+.explorer-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--border-dim);
+  cursor: pointer;
+  transition: background 0.12s;
+  text-decoration: none;
+  color: inherit;
+}
+
+.explorer-item:last-child { border-bottom: none; }
+
+.explorer-item:hover {
+  background: var(--bg-raised);
+}
+
+.explorer-item-icon {
+  font-size: 1rem;
+  width: 1.5rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.explorer-item-icon.folder { color: var(--amber); }
+.explorer-item-icon.session { color: var(--cyan); }
+
+.explorer-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.explorer-item-title {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.explorer-item-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.explorer-item-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  flex-shrink: 0;
+}
+
+.explorer-item-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+}
+
+.explorer-item-model {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  background: rgba(167,139,250,0.1);
+  border: 1px solid var(--purple-dim);
+  color: var(--purple);
+}
+
+.explorer-item-chevron {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  flex-shrink: 0;
+}
+
+.explorer-empty {
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+}
+
+/* Manual path section */
+.manual-path-section {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 800px;
+  margin-top: 1.5rem;
+}
+
+.manual-path-toggle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0;
+  user-select: none;
+  transition: color 0.15s;
+}
+
+.manual-path-toggle:hover { color: var(--text-secondary); }
+
+.manual-path-toggle .arrow {
+  display: inline-block;
+  transition: transform 0.2s;
+  font-size: 0.55rem;
+}
+
+.manual-path-toggle.open .arrow {
+  transform: rotate(90deg);
+}
+
+.manual-path-body {
+  display: none;
+  margin-top: 0.5rem;
+}
+
+.manual-path-body.open {
+  display: block;
+}
+
+/* ---- MAIN LAYOUT ---- */
+#main { display: none; }
+#main.active { display: block; }
+#landing.hidden { display: none; }
+
+/* ---- TOP BAR ---- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--border-dim);
+  padding: 0.6rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  backdrop-filter: blur(12px);
+}
+
+.topbar-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  color: var(--cyan);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.topbar-title {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-meta {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.topbar-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-dim);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.topbar-chip.cost {
+  color: var(--gold);
+  border-color: rgba(245,158,11,0.25);
+}
+
+.topbar-chip.model {
+  color: var(--purple);
+  border-color: rgba(167,139,250,0.25);
+}
+
+/* ---- SESSION HEADER ---- */
+.session-header {
+  padding: 2rem 2rem 1.5rem;
+  border-bottom: 1px solid var(--border-dim);
+  background: linear-gradient(180deg, var(--bg-base) 0%, var(--bg-deep) 100%);
+}
+
+.session-header h1 {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+}
+
+.session-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.meta-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+}
+
+.meta-card-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.meta-card-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  word-break: break-all;
+}
+
+.meta-card-value.cyan { color: var(--cyan); }
+.meta-card-value.purple { color: var(--purple); }
+.meta-card-value.gold { color: var(--gold); }
+.meta-card-value.green { color: var(--green); }
+
+/* ---- BADGES ROW ---- */
+.badges-section {
+  margin-top: 1rem;
+}
+
+.badges-section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-dim);
+  color: var(--text-secondary);
+}
+
+.badge.connected {
+  border-color: var(--green-dim);
+  color: var(--green);
+}
+
+.badge.connected::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 0.35rem;
+  vertical-align: middle;
+  box-shadow: 0 0 6px var(--green);
+}
+
+/* ---- TOOLS COLLAPSIBLE ---- */
+.tools-collapsible {
+  margin-top: 1rem;
+}
+
+.tools-toggle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0;
+  transition: color 0.2s;
+}
+
+.tools-toggle:hover { color: var(--text-secondary); }
+
+.tools-toggle .arrow {
+  display: inline-block;
+  transition: transform 0.2s;
+  font-size: 0.6rem;
+}
+
+.tools-toggle.open .arrow {
+  transform: rotate(90deg);
+}
+
+.tools-list {
+  display: none;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  background: var(--bg-surface);
+  border-radius: 6px;
+  border: 1px solid var(--border-dim);
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.tools-list.open {
+  display: flex;
+}
+
+.tool-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.tool-group-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid var(--border-dim);
+  margin-bottom: 0.1rem;
+}
+
+.tool-group-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+/* ---- SUMMARY BAR ---- */
+.summary-bar {
+  display: flex;
+  gap: 1.5rem;
+  padding: 0.75rem 2rem;
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--border-dim);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.summary-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.summary-stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.summary-stat-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+/* ---- TIMELINE ---- */
+.timeline {
+  padding: 1.5rem 2rem 4rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, var(--border-dim) 0%, var(--border-subtle) 50%, transparent 100%);
+}
+
+/* ---- TURN CARD ---- */
+.turn {
+  position: relative;
+  margin-bottom: 1.5rem;
+  padding-left: 52px;
+  animation: fadeSlideIn 0.3s ease-out both;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.turn-dot {
+  position: absolute;
+  left: 22px;
+  top: 14px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid var(--cyan);
+  background: var(--bg-deep);
+  z-index: 2;
+}
+
+.turn-dot.system-only {
+  border-color: var(--gray);
+  width: 9px;
+  height: 9px;
+  left: 24px;
+  top: 16px;
+}
+
+.turn-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.turn-card:hover {
+  border-color: var(--border-accent);
+}
+
+/* ---- TURN HEADER ---- */
+.turn-header {
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  user-select: none;
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border-dim);
+  transition: background 0.15s;
+}
+
+.turn-header:hover {
+  background: var(--bg-hover);
+}
+
+.turn-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 2rem;
+}
+
+.turn-preview {
+  flex: 1;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.turn-timestamp {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.turn-cost {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.turn-expand-icon {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  transition: transform 0.2s;
+}
+
+.turn-header.open .turn-expand-icon {
+  transform: rotate(90deg);
+}
+
+/* ---- TURN BODY ---- */
+.turn-body {
+  display: none;
+  padding: 0;
+}
+
+.turn-body.open {
+  display: block;
+}
+
+/* ---- EVENT BLOCKS ---- */
+.event-block {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-dim);
+  position: relative;
+}
+
+.event-block:last-child {
+  border-bottom: none;
+}
+
+.event-block::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+
+/* User */
+.event-block.user::before { background: var(--cyan); }
+.event-block.user {
+  background: rgba(34,211,238,0.03);
+}
+
+.event-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.event-label.user { color: var(--cyan); }
+.event-label.assistant { color: var(--purple); }
+.event-label.tool { color: var(--green); }
+.event-label.thinking { color: var(--amber); }
+.event-label.system { color: var(--gray); }
+.event-label.result { color: var(--gold); }
+.event-label.permission { color: var(--amber); }
+
+.event-ts {
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  margin-left: auto;
+  letter-spacing: 0.05em;
+}
+
+/* Assistant text */
+.event-block.assistant::before { background: var(--purple); }
+.event-block.assistant {
+  background: rgba(167,139,250,0.02);
+}
+
+.assistant-text {
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.assistant-text p { margin-bottom: 0.5rem; }
+.assistant-text p:last-child { margin-bottom: 0; }
+.assistant-text code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  background: var(--bg-raised);
+  padding: 0.15rem 0.35rem;
+  border-radius: 3px;
+  border: 1px solid var(--border-dim);
+}
+.assistant-text pre {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  padding: 0.75rem;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+.assistant-text pre code {
+  background: none;
+  border: none;
+  padding: 0;
+}
+.assistant-text strong { color: var(--text-primary); }
+.assistant-text a { color: var(--cyan); text-decoration: none; }
+.assistant-text a:hover { text-decoration: underline; }
+.assistant-text ul, .assistant-text ol {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+}
+.assistant-text li { margin-bottom: 0.25rem; }
+
+/* Tool call */
+.event-block.tool::before { background: var(--green); }
+.event-block.tool {
+  background: rgba(52,211,153,0.02);
+}
+
+.tool-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tool-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--green);
+}
+
+.tool-expand {
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+
+.tool-expand.open { transform: rotate(90deg); }
+
+.tool-detail {
+  display: none;
+  margin-top: 0.5rem;
+}
+
+.tool-detail.open { display: block; }
+
+.tool-json {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  padding: 0.6rem;
+  overflow-x: auto;
+  color: var(--text-secondary);
+  max-height: 400px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tool-json-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.tool-json-label:first-child { margin-top: 0; }
+
+/* Thinking */
+.event-block.thinking::before { background: var(--amber); }
+.event-block.thinking {
+  background: rgba(251,191,36,0.02);
+}
+
+.thinking-toggle {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.thinking-text {
+  display: none;
+  margin-top: 0.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--text-dim);
+  line-height: 1.6;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  padding: 0.6rem;
+  max-height: 300px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.thinking-text.open { display: block; }
+
+/* Permission */
+.event-block.permission::before { background: var(--amber); }
+
+.permission-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+}
+
+.permission-granted {
+  color: var(--green);
+}
+
+.permission-denied {
+  color: var(--red);
+}
+
+.permission-tool-name {
+  color: var(--text-secondary);
+}
+
+.permission-decision {
+  font-size: 0.6rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.permission-decision.granted {
+  background: rgba(52,211,153,0.1);
+  border: 1px solid var(--green-dim);
+  color: var(--green);
+}
+
+.permission-decision.denied {
+  background: rgba(248,113,113,0.1);
+  border: 1px solid var(--red-dim);
+  color: var(--red);
+}
+
+/* System init */
+.event-block.system-init::before { background: var(--gray); }
+
+/* Result */
+.event-block.result::before { background: var(--gold); }
+.event-block.result {
+  background: rgba(245,158,11,0.03);
+}
+
+.result-grid {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.result-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.result-item-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.result-item-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.result-item-value.success { color: var(--green); }
+.result-item-value.error { color: var(--red); }
+.result-item-value.gold { color: var(--gold); }
+.result-item-value.cyan { color: var(--cyan); }
+.result-item-value.purple { color: var(--purple); }
+
+/* Tool result (user message with tool_result) */
+.event-block.tool-result::before { background: var(--green-dim); }
+.event-block.tool-result {
+  background: rgba(52,211,153,0.02);
+}
+
+.tool-result-content {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  padding: 0.6rem;
+  max-height: 300px;
+  overflow-y: auto;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+/* Rate limit / tool_use_summary - subtle */
+.event-block.rate-limit,
+.event-block.tool-summary {
+  padding: 0.35rem 1rem;
+  background: transparent;
+}
+
+.event-block.rate-limit::before,
+.event-block.tool-summary::before { background: var(--text-muted); width: 2px; }
+
+.rate-limit-text,
+.tool-summary-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* ---- TAB BAR ---- */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--border-dim);
+  padding: 0 2rem;
+}
+
+.tab-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  padding: 0.7rem 1.25rem;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s;
+}
+
+.tab-btn:hover { color: var(--text-secondary); }
+
+.tab-btn.active {
+  color: var(--cyan);
+}
+
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgba(34,211,238,0.4);
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ---- TOOLS PANEL ---- */
+.tools-panel {
+  display: flex;
+  min-height: 400px;
+}
+
+.tools-sidebar {
+  width: 280px;
+  min-width: 280px;
+  border-right: 1px solid var(--border-dim);
+  background: var(--bg-base);
+  padding: 0;
+}
+
+.tools-sidebar-group {
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.tools-sidebar-group-header {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.65rem 1rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg-surface);
+  transition: background 0.15s;
+  user-select: none;
+}
+
+.tools-sidebar-group-header:hover {
+  background: var(--bg-raised);
+}
+
+.tools-sidebar-group-header .arrow {
+  font-size: 0.55rem;
+  transition: transform 0.2s;
+  color: var(--text-muted);
+}
+
+.tools-sidebar-group-header.open .arrow {
+  transform: rotate(90deg);
+}
+
+.tools-sidebar-group-count {
+  margin-left: auto;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.tools-sidebar-items {
+  display: none;
+}
+
+.tools-sidebar-items.open {
+  display: block;
+}
+
+.tools-sidebar-item {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  padding: 0.45rem 1rem 0.45rem 1.75rem;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 2px solid transparent;
+}
+
+.tools-sidebar-item:hover {
+  color: var(--text-secondary);
+  background: var(--bg-raised);
+}
+
+.tools-sidebar-item.active {
+  color: var(--green);
+  background: rgba(52,211,153,0.05);
+  border-left-color: var(--green);
+}
+
+.tools-sidebar-item .usage-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+  margin-left: 0.4rem;
+  vertical-align: middle;
+  box-shadow: 0 0 4px var(--cyan);
+}
+
+/* ---- TOOL DETAIL ---- */
+.tools-detail {
+  flex: 1;
+  padding: 1.5rem 2rem;
+}
+
+.tools-detail-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+}
+
+.td-header {
+  margin-bottom: 1.25rem;
+}
+
+.td-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--green);
+  margin-bottom: 0.4rem;
+}
+
+.td-server-badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-dim);
+  color: var(--text-secondary);
+}
+
+.td-section {
+  margin-bottom: 1.5rem;
+}
+
+.td-section-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border-dim);
+}
+
+.td-description {
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.td-description .desc-section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  display: block;
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.td-description code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  background: var(--bg-raised);
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  border: 1px solid var(--border-dim);
+}
+
+/* Params table */
+.params-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.params-table th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-raised);
+}
+
+.params-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border-dim);
+  vertical-align: top;
+}
+
+.params-table tr:last-child td {
+  border-bottom: none;
+}
+
+.params-table tr:hover td {
+  background: rgba(255,255,255,0.01);
+}
+
+.param-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.param-name.nested {
+  padding-left: 1rem;
+  color: var(--text-secondary);
+}
+
+.param-name.nested::before {
+  content: '└ ';
+  color: var(--text-muted);
+}
+
+.param-type {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--purple);
+  font-size: 0.7rem;
+}
+
+.param-required {
+  color: var(--green);
+  font-size: 0.7rem;
+}
+
+.param-optional {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+}
+
+.param-desc {
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  max-width: 300px;
+}
+
+.param-default {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.param-enum-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.param-enum-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+  background: rgba(167,139,250,0.1);
+  border: 1px solid var(--purple-dim);
+  color: var(--purple);
+}
+
+/* Usage cards */
+.td-usage-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.td-usage-count strong {
+  color: var(--cyan);
+}
+
+.td-usage-card {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.4rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.td-usage-card:hover {
+  border-color: var(--cyan-dim);
+  background: var(--bg-hover);
+}
+
+.td-usage-card-ts {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.td-usage-card-preview {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.td-usage-card-link {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+/* ---- SKILLS PANEL ---- */
+.skills-panel {
+  padding: 1.5rem 2rem 4rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.skills-group {
+  margin-bottom: 2rem;
+}
+
+.skills-group-header {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border-dim);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.skills-group-header .plugin-path {
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-left: auto;
+}
+
+.skill-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  transition: border-color 0.15s;
+}
+
+.skill-card:hover {
+  border-color: var(--border-accent);
+}
+
+.skill-card-icon {
+  font-size: 1rem;
+  width: 1.5rem;
+  text-align: center;
+  flex-shrink: 0;
+  color: var(--amber);
+}
+
+.skill-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.skill-card-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.skill-card-fullname {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  margin-top: 0.1rem;
+}
+
+.skill-card-meta {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.skill-card-type {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.skill-card-type.skill {
+  background: rgba(251,191,36,0.1);
+  border: 1px solid var(--amber-dim);
+  color: var(--amber);
+}
+
+.skill-card-type.builtin {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-dim);
+  color: var(--text-dim);
+}
+
+.skill-card-usage {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--cyan);
+}
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 768px) {
+  .timeline { padding: 1rem; }
+  .turn { padding-left: 36px; }
+  .timeline::before { left: 16px; }
+  .turn-dot { left: 10px; }
+  .turn-dot.system-only { left: 12px; }
+  .session-header { padding: 1.5rem 1rem; }
+  .summary-bar { padding: 0.75rem 1rem; }
+  .topbar { padding: 0.5rem 1rem; }
+  .landing-title { font-size: 2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ---- LANDING SCREEN ---- -->
+<div id="landing">
+  <div class="landing-bg"></div>
+  <div class="landing-title">COWORK<span>.</span>TRACE</div>
+  <div class="landing-sub">Session Flight Recorder</div>
+
+  <!-- Breadcrumb -->
+  <div class="explorer-breadcrumb" id="explorerBreadcrumb"></div>
+
+  <!-- File explorer -->
+  <div class="explorer" id="explorer">
+    <div class="explorer-loading">Loading sessions...</div>
+  </div>
+
+  <!-- Manual path input (collapsed) -->
+  <div class="manual-path-section">
+    <div class="manual-path-toggle" onclick="this.nextElementSibling.classList.toggle('open'); this.classList.toggle('open')">
+      <span class="arrow">&#9654;</span> Or paste a path manually
+    </div>
+    <div class="manual-path-body">
+      <div class="path-input-group">
+        <input type="text" id="pathInput" placeholder="Paste session folder path...">
+        <button id="loadBtn" onclick="loadSessionFromInput()">LOAD</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="landing-error" id="landingError"></div>
+</div>
+
+<!-- ---- MAIN VIEW ---- -->
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-logo" onclick="backToLanding()">COWORK.TRACE</div>
+    <div class="topbar-title" id="topbarTitle"></div>
+    <div class="topbar-meta" id="topbarMeta"></div>
+  </div>
+  <div class="session-header" id="sessionHeader"></div>
+  <div class="summary-bar" id="summaryBar"></div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('timeline', this)">Timeline</button>
+    <button class="tab-btn" onclick="switchTab('tools', this)">Tools</button>
+    <button class="tab-btn" onclick="switchTab('skills', this)">Skills</button>
+  </div>
+  <div id="tab-timeline" class="tab-content active">
+    <div class="timeline" id="timeline"></div>
+  </div>
+  <div id="tab-tools" class="tab-content">
+    <div class="tools-panel">
+      <div class="tools-sidebar" id="toolsSidebar"></div>
+      <div class="tools-detail" id="toolsDetail">
+        <div class="tools-detail-empty">Select a tool from the sidebar</div>
+      </div>
+    </div>
+  </div>
+  <div id="tab-skills" class="tab-content">
+    <div class="skills-panel" id="skillsPanel"></div>
+  </div>
+</div>
+
+<script>
+// ---- STATE ----
+let sessionData = null;
+
+// ---- UTILS ----
+function formatDuration(ms) {
+  if (ms < 1000) return ms + 'ms';
+  if (ms < 60000) return (ms / 1000).toFixed(1) + 's';
+  const mins = Math.floor(ms / 60000);
+  const secs = Math.floor((ms % 60000) / 1000);
+  return mins + 'm ' + secs + 's';
+}
+
+function formatCost(usd) {
+  if (usd == null) return '-';
+  if (usd < 0.01) return '$' + usd.toFixed(4);
+  return '$' + usd.toFixed(2);
+}
+
+function formatTokens(n) {
+  if (n == null) return '-';
+  if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+  return n.toString();
+}
+
+function relativeTime(ts, baseTs) {
+  const d = new Date(ts);
+  const base = new Date(baseTs);
+  const diffMs = d - base;
+  if (diffMs < 0) return new Date(ts).toLocaleTimeString();
+  return '+' + formatDuration(diffMs);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function renderMarkdown(text) {
+  try {
+    return marked.parse(text || '');
+  } catch {
+    return escapeHtml(text || '');
+  }
+}
+
+function truncate(str, len) {
+  if (!str) return '';
+  if (str.length <= len) return str;
+  return str.slice(0, len) + '...';
+}
+
+function formatJson(obj) {
+  try {
+    return JSON.stringify(obj, null, 2);
+  } catch {
+    return String(obj);
+  }
+}
+
+function getUserMessageContent(msg) {
+  if (!msg || !msg.message) return '';
+  const content = msg.message.content;
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    // Look for tool_result
+    for (const item of content) {
+      if (item.type === 'tool_result') {
+        const text = typeof item.content === 'string'
+          ? item.content
+          : Array.isArray(item.content)
+            ? item.content.map(c => c.text || '').join('\n')
+            : '';
+        return text;
+      }
+    }
+    return content.map(c => c.text || '').join('\n');
+  }
+  return '';
+}
+
+function isToolResult(msg) {
+  if (!msg || !msg.message) return false;
+  const content = msg.message.content;
+  if (Array.isArray(content)) {
+    return content.some(c => c.type === 'tool_result');
+  }
+  return false;
+}
+
+// ---- ROUTING ----
+function navigateTo(hash) {
+  window.location.hash = hash;
+}
+
+function getCurrentRoute() {
+  const hash = window.location.hash.slice(1) || '/';
+  return hash;
+}
+
+async function handleRoute() {
+  const route = getCurrentRoute();
+  const errorEl = document.getElementById('landingError');
+  errorEl.textContent = '';
+
+  // Session view: #/session/<orgId>/<userId>/<sessionId>
+  const sessionMatch = route.match(/^\/session\/([^/]+)\/([^/]+)\/(.+)$/);
+  if (sessionMatch) {
+    const [, orgId, userId, sessionId] = sessionMatch;
+    await loadSessionByRoute(orgId, userId, sessionId);
+    return;
+  }
+
+  // Show landing / explorer
+  document.getElementById('landing').classList.remove('hidden');
+  document.getElementById('main').classList.remove('active');
+
+  // Browse: #/browse/<orgId>/<userId>
+  const browseUserMatch = route.match(/^\/browse\/([^/]+)\/([^/]+)$/);
+  if (browseUserMatch) {
+    const [, orgId, userId] = browseUserMatch;
+    await loadExplorerSessions(orgId, userId);
+    return;
+  }
+
+  // Browse: #/browse/<orgId>
+  const browseOrgMatch = route.match(/^\/browse\/([^/]+)$/);
+  if (browseOrgMatch) {
+    const [, orgId] = browseOrgMatch;
+    await loadExplorerUsers(orgId);
+    return;
+  }
+
+  // Root: load orgs
+  await loadExplorerOrgs();
+}
+
+window.addEventListener('hashchange', handleRoute);
+window.addEventListener('DOMContentLoaded', handleRoute);
+
+// ---- EXPLORER ----
+async function loadExplorerOrgs() {
+  const explorer = document.getElementById('explorer');
+  const breadcrumb = document.getElementById('explorerBreadcrumb');
+  explorer.innerHTML = '<div class="explorer-loading">Loading...</div>';
+
+  try {
+    const resp = await fetch('/api/browse');
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error);
+
+    // Breadcrumb
+    breadcrumb.innerHTML = `
+      <span class="breadcrumb-segment active">${escapeHtml(data.root)}</span>
+    `;
+
+    if (data.orgs.length === 0) {
+      explorer.innerHTML = '<div class="explorer-empty">No session directories found</div>';
+      return;
+    }
+
+    // If there's only one org, auto-navigate into it
+    if (data.orgs.length === 1) {
+      navigateTo('/browse/' + data.orgs[0].name);
+      return;
+    }
+
+    let html = '';
+    for (const org of data.orgs) {
+      if (org.name === 'skills-plugin') continue;
+      html += `<div class="explorer-item" onclick="navigateTo('/browse/${encodeURIComponent(org.name)}')">
+        <span class="explorer-item-icon folder">&#128193;</span>
+        <div class="explorer-item-body">
+          <div class="explorer-item-title">${escapeHtml(org.name)}</div>
+          <div class="explorer-item-sub">${org.userCount} user${org.userCount !== 1 ? 's' : ''}</div>
+        </div>
+        <span class="explorer-item-chevron">&#9654;</span>
+      </div>`;
+    }
+    explorer.innerHTML = html;
+  } catch (err) {
+    explorer.innerHTML = `<div class="explorer-empty">Error: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+async function loadExplorerUsers(orgId) {
+  const explorer = document.getElementById('explorer');
+  const breadcrumb = document.getElementById('explorerBreadcrumb');
+  explorer.innerHTML = '<div class="explorer-loading">Loading...</div>';
+
+  try {
+    const resp = await fetch(`/api/browse/${encodeURIComponent(orgId)}`);
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error);
+
+    breadcrumb.innerHTML = `
+      <span class="breadcrumb-segment" onclick="navigateTo('/')">sessions</span>
+      <span class="breadcrumb-sep">&#9654;</span>
+      <span class="breadcrumb-segment active">${escapeHtml(orgId.slice(0, 8))}...</span>
+    `;
+
+    // If only one user, auto-navigate
+    if (data.users.length === 1) {
+      navigateTo(`/browse/${encodeURIComponent(orgId)}/${encodeURIComponent(data.users[0].name)}`);
+      return;
+    }
+
+    if (data.users.length === 0) {
+      explorer.innerHTML = '<div class="explorer-empty">No user directories found</div>';
+      return;
+    }
+
+    let html = '';
+    for (const user of data.users) {
+      html += `<div class="explorer-item" onclick="navigateTo('/browse/${encodeURIComponent(orgId)}/${encodeURIComponent(user.name)}')">
+        <span class="explorer-item-icon folder">&#128193;</span>
+        <div class="explorer-item-body">
+          <div class="explorer-item-title">${escapeHtml(user.name.slice(0, 8))}...</div>
+          <div class="explorer-item-sub">${user.sessionCount} session${user.sessionCount !== 1 ? 's' : ''}</div>
+        </div>
+        <span class="explorer-item-chevron">&#9654;</span>
+      </div>`;
+    }
+    explorer.innerHTML = html;
+  } catch (err) {
+    explorer.innerHTML = `<div class="explorer-empty">Error: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+async function loadExplorerSessions(orgId, userId) {
+  const explorer = document.getElementById('explorer');
+  const breadcrumb = document.getElementById('explorerBreadcrumb');
+  explorer.innerHTML = '<div class="explorer-loading">Loading sessions...</div>';
+
+  try {
+    const resp = await fetch(`/api/browse/${encodeURIComponent(orgId)}/${encodeURIComponent(userId)}`);
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error);
+
+    breadcrumb.innerHTML = `
+      <span class="breadcrumb-segment" onclick="navigateTo('/')">sessions</span>
+      <span class="breadcrumb-sep">&#9654;</span>
+      <span class="breadcrumb-segment" onclick="navigateTo('/browse/${encodeURIComponent(orgId)}')">${escapeHtml(orgId.slice(0, 8))}...</span>
+      <span class="breadcrumb-sep">&#9654;</span>
+      <span class="breadcrumb-segment active">${escapeHtml(userId.slice(0, 8))}...</span>
+    `;
+
+    if (data.sessions.length === 0) {
+      explorer.innerHTML = '<div class="explorer-empty">No sessions found</div>';
+      return;
+    }
+
+    let html = '';
+    for (const s of data.sessions) {
+      const title = s.title || s.processName || s.sessionId;
+      const dateStr = s.createdAt ? new Date(s.createdAt).toLocaleString() : '';
+      const relDate = s.createdAt ? timeAgo(s.createdAt) : '';
+
+      html += `<div class="explorer-item" onclick="navigateTo('/session/${encodeURIComponent(orgId)}/${encodeURIComponent(userId)}/${encodeURIComponent(s.sessionId)}')">
+        <span class="explorer-item-icon session">&#9679;</span>
+        <div class="explorer-item-body">
+          <div class="explorer-item-title">${escapeHtml(title)}</div>
+          <div class="explorer-item-sub">${escapeHtml(s.processName || '')} &middot; ${escapeHtml(s.sessionId)}</div>
+        </div>
+        <div class="explorer-item-meta">
+          <span class="explorer-item-date" title="${escapeHtml(dateStr)}">${escapeHtml(relDate)}</span>
+          ${s.model ? `<span class="explorer-item-model">${escapeHtml(s.model)}</span>` : ''}
+        </div>
+        <span class="explorer-item-chevron">&#9654;</span>
+      </div>`;
+    }
+    explorer.innerHTML = html;
+  } catch (err) {
+    explorer.innerHTML = `<div class="explorer-empty">Error: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function timeAgo(epochMs) {
+  const diff = Date.now() - epochMs;
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return mins + 'm ago';
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return hours + 'h ago';
+  const days = Math.floor(hours / 24);
+  if (days < 30) return days + 'd ago';
+  return new Date(epochMs).toLocaleDateString();
+}
+
+// ---- LOAD SESSION ----
+async function loadSessionByRoute(orgId, userId, sessionId) {
+  const errorEl = document.getElementById('landingError');
+  errorEl.textContent = '';
+
+  try {
+    const resp = await fetch(`/api/session/${encodeURIComponent(orgId)}/${encodeURIComponent(userId)}/${encodeURIComponent(sessionId)}`);
+    const data = await resp.json();
+
+    if (!resp.ok) {
+      errorEl.textContent = data.error || 'Failed to load session.';
+      document.getElementById('landing').classList.remove('hidden');
+      document.getElementById('main').classList.remove('active');
+      return;
+    }
+
+    sessionData = data;
+    sessionData._route = { orgId, userId, sessionId };
+    renderSession();
+  } catch (err) {
+    errorEl.textContent = 'Failed to connect to server: ' + err.message;
+    document.getElementById('landing').classList.remove('hidden');
+    document.getElementById('main').classList.remove('active');
+  }
+}
+
+async function loadSessionFromInput() {
+  const input = document.getElementById('pathInput');
+  const errorEl = document.getElementById('landingError');
+  const btn = document.getElementById('loadBtn');
+  const folderPath = input.value.trim();
+
+  if (!folderPath) {
+    errorEl.textContent = 'Please enter a folder path.';
+    return;
+  }
+
+  errorEl.textContent = '';
+  btn.disabled = true;
+  btn.textContent = 'LOADING...';
+
+  try {
+    const resp = await fetch('/api/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ folderPath })
+    });
+    const data = await resp.json();
+
+    if (!resp.ok) {
+      errorEl.textContent = data.error || 'Failed to load session.';
+      return;
+    }
+
+    sessionData = data;
+    renderSession();
+  } catch (err) {
+    errorEl.textContent = 'Failed to connect to server: ' + err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'LOAD';
+  }
+}
+
+function backToLanding() {
+  // Navigate back to the sessions list if we have route info
+  if (sessionData?._route) {
+    const { orgId, userId } = sessionData._route;
+    navigateTo(`/browse/${encodeURIComponent(orgId)}/${encodeURIComponent(userId)}`);
+  } else {
+    navigateTo('/');
+  }
+}
+
+document.getElementById('pathInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') loadSessionFromInput();
+});
+
+// ---- TAB SWITCHING ----
+function switchTab(tabName, btnEl) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btnEl.classList.add('active');
+  document.getElementById('tab-' + tabName).classList.add('active');
+}
+
+function switchToTimelineAndScroll(turnIndex) {
+  // Switch to timeline tab
+  const timelineBtn = document.querySelector('.tab-btn');
+  switchTab('timeline', timelineBtn);
+  // Scroll to the turn
+  setTimeout(() => {
+    const turns = document.querySelectorAll('.turn');
+    if (turns[turnIndex]) {
+      turns[turnIndex].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // Open the turn
+      const header = turns[turnIndex].querySelector('.turn-header');
+      const body = turns[turnIndex].querySelector('.turn-body');
+      if (header && !header.classList.contains('open')) {
+        header.classList.add('open');
+        body.classList.add('open');
+      }
+      // Flash effect
+      turns[turnIndex].style.outline = '2px solid var(--cyan)';
+      turns[turnIndex].style.outlineOffset = '2px';
+      setTimeout(() => {
+        turns[turnIndex].style.outline = 'none';
+      }, 2000);
+    }
+  }, 100);
+}
+
+// ---- RENDER SESSION ----
+function renderSession() {
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('main').classList.add('active');
+
+  const { metadata, events } = sessionData;
+  renderTopbar(metadata, events);
+  renderHeader(metadata, events);
+  renderSummary(metadata, events);
+  renderTimeline(events, metadata);
+  renderToolsPanel(metadata, events);
+  renderSkillsPanel(metadata, events);
+}
+
+function renderTopbar(meta, events) {
+  const titleEl = document.getElementById('topbarTitle');
+  const metaEl = document.getElementById('topbarMeta');
+
+  titleEl.textContent = meta?.title || meta?.processName || 'Untitled Session';
+
+  // Calculate totals
+  const results = events.filter(e => e.type === 'result');
+  const totalCost = results.reduce((s, r) => s + (r.total_cost_usd || 0), 0);
+
+  let html = '';
+  if (meta?.model) {
+    html += `<span class="topbar-chip model">${escapeHtml(meta.model)}</span>`;
+  }
+  html += `<span class="topbar-chip cost">${formatCost(totalCost)}</span>`;
+  metaEl.innerHTML = html;
+}
+
+function renderHeader(meta, events) {
+  const el = document.getElementById('sessionHeader');
+  if (!meta) {
+    el.innerHTML = '<h1>Session (no metadata)</h1>';
+    return;
+  }
+
+  const results = events.filter(e => e.type === 'result');
+  const totalDuration = results.reduce((s, r) => s + (r.duration_ms || 0), 0);
+  const totalCost = results.reduce((s, r) => s + (r.total_cost_usd || 0), 0);
+  const totalTurns = results.reduce((s, r) => s + (r.num_turns || 0), 0);
+
+  // Aggregate tokens
+  let totalInput = 0, totalOutput = 0, totalCacheRead = 0, totalCacheCreate = 0;
+  for (const r of results) {
+    if (r.modelUsage) {
+      for (const m of Object.values(r.modelUsage)) {
+        totalInput += m.inputTokens || 0;
+        totalOutput += m.outputTokens || 0;
+        totalCacheRead += m.cacheReadInputTokens || 0;
+        totalCacheCreate += m.cacheCreationInputTokens || 0;
+      }
+    }
+  }
+
+  // MCP servers from first init event
+  const initEvent = events.find(e => e.type === 'system' && e.subtype === 'init');
+  const mcpServers = initEvent?.mcp_servers || [];
+  const tools = initEvent?.tools || [];
+
+  const created = meta.createdAt ? new Date(meta.createdAt).toLocaleString() : '-';
+  const lastActivity = meta.lastActivityAt ? new Date(meta.lastActivityAt).toLocaleString() : '-';
+
+  let html = `<h1>${escapeHtml(meta.title || meta.processName || 'Untitled')}</h1>`;
+  html += '<div class="session-meta-grid">';
+  html += metaCard('Process', meta.processName, 'cyan');
+  html += metaCard('Session ID', meta.sessionId, '');
+  html += metaCard('Model', meta.model, 'purple');
+  html += metaCard('Working Dir', meta.cwd, '');
+  html += metaCard('Created', created, '');
+  html += metaCard('Last Activity', lastActivity, '');
+  html += metaCard('Total Duration', formatDuration(totalDuration), 'cyan');
+  html += metaCard('Total Cost', formatCost(totalCost), 'gold');
+  html += metaCard('Total Turns', totalTurns.toString(), '');
+  html += metaCard('Input Tokens', formatTokens(totalInput), '');
+  html += metaCard('Output Tokens', formatTokens(totalOutput), 'purple');
+  html += metaCard('Cache Read', formatTokens(totalCacheRead), 'green');
+  html += '</div>';
+
+  // MCP Servers
+  if (mcpServers.length > 0) {
+    html += '<div class="badges-section">';
+    html += '<div class="badges-section-label">MCP Servers</div>';
+    html += '<div class="badges-row">';
+    for (const s of mcpServers) {
+      const cls = s.status === 'connected' ? 'connected' : '';
+      html += `<span class="badge ${cls}">${escapeHtml(s.name)}</span>`;
+    }
+    html += '</div></div>';
+  }
+
+  // Tools (collapsible, grouped by prefix)
+  if (tools.length > 0) {
+    const toolGroups = groupTools(tools);
+    const groupCount = Object.keys(toolGroups).length;
+    html += '<div class="tools-collapsible">';
+    html += `<div class="tools-toggle" onclick="toggleTools(this)">
+      <span class="arrow">&#9654;</span> ${tools.length} tools across ${groupCount} groups
+    </div>`;
+    html += '<div class="tools-list">';
+    for (const [groupName, groupTools] of Object.entries(toolGroups)) {
+      html += '<div class="tool-group">';
+      html += `<div class="tool-group-label">${escapeHtml(groupName)} (${groupTools.length})</div>`;
+      html += '<div class="tool-group-items">';
+      for (const t of groupTools) {
+        html += `<span class="badge">${escapeHtml(t.shortName)}</span>`;
+      }
+      html += '</div></div>';
+    }
+    html += '</div></div>';
+  }
+
+  el.innerHTML = html;
+}
+
+function metaCard(label, value, colorClass) {
+  return `<div class="meta-card">
+    <div class="meta-card-label">${escapeHtml(label)}</div>
+    <div class="meta-card-value ${colorClass}">${escapeHtml(value || '-')}</div>
+  </div>`;
+}
+
+function groupTools(tools) {
+  const groups = {};
+  const knownPrefixes = {
+    'gmail': 'Gmail',
+    'gcal': 'Google Calendar',
+    'google_drive': 'Google Drive',
+    'Claude_in_Chrome': 'Chrome Browser',
+    'claude-in-chrome': 'Chrome Browser',
+    'mcp-registry': 'MCP Registry',
+    'plugins': 'Plugins',
+    'weather': 'Weather',
+    'scheduled-tasks': 'Scheduled Tasks',
+    'cowork': 'Cowork',
+  };
+
+  for (const tool of tools) {
+    let groupName = 'Built-in';
+    let shortName = tool;
+
+    if (tool.startsWith('mcp__')) {
+      // Format: mcp__<server-id-or-name>__<tool_name>
+      const withoutPrefix = tool.slice(5);
+      const sepIdx = withoutPrefix.indexOf('__');
+      if (sepIdx !== -1) {
+        const serverPart = withoutPrefix.slice(0, sepIdx);
+        const toolName = withoutPrefix.slice(sepIdx + 2);
+        shortName = toolName;
+
+        // Try to match server part to a known prefix
+        let matched = false;
+        for (const [key, label] of Object.entries(knownPrefixes)) {
+          if (serverPart.includes(key) || toolName.startsWith(key + '_') || toolName.startsWith(key.replace(/-/g, '_') + '_')) {
+            groupName = label;
+            matched = true;
+            break;
+          }
+        }
+        if (!matched) {
+          // Use server part as group name, clean up UUIDs
+          if (/^[0-9a-f]{8}-/.test(serverPart)) {
+            // UUID-based server ID - infer from tool name
+            const toolPrefix = toolName.split('_')[0];
+            for (const [key, label] of Object.entries(knownPrefixes)) {
+              if (toolPrefix === key || toolName.startsWith(key)) {
+                groupName = label;
+                matched = true;
+                break;
+              }
+            }
+            if (!matched) groupName = 'MCP: ' + toolPrefix;
+          } else {
+            groupName = serverPart.replace(/_/g, ' ');
+          }
+        }
+      }
+    }
+
+    if (!groups[groupName]) groups[groupName] = [];
+    groups[groupName].push({ fullName: tool, shortName });
+  }
+
+  // Sort: Built-in first, then alphabetically
+  const sorted = {};
+  if (groups['Built-in']) {
+    sorted['Built-in'] = groups['Built-in'];
+    delete groups['Built-in'];
+  }
+  for (const key of Object.keys(groups).sort()) {
+    sorted[key] = groups[key];
+  }
+  return sorted;
+}
+
+function toggleTools(el) {
+  el.classList.toggle('open');
+  el.nextElementSibling.classList.toggle('open');
+}
+
+function renderSummary(meta, events) {
+  const el = document.getElementById('summaryBar');
+  const results = events.filter(e => e.type === 'result');
+  const totalCost = results.reduce((s, r) => s + (r.total_cost_usd || 0), 0);
+  const totalDuration = results.reduce((s, r) => s + (r.duration_ms || 0), 0);
+  const userMsgs = events.filter(e => e.type === 'user' && !isToolResult(e));
+  const toolCalls = events.filter(e => e.type === 'assistant' && e.message?.content?.some?.(c => c.type === 'tool_use'));
+
+  let totalInput = 0, totalOutput = 0;
+  for (const r of results) {
+    if (r.modelUsage) {
+      for (const m of Object.values(r.modelUsage)) {
+        totalInput += m.inputTokens || 0;
+        totalOutput += m.outputTokens || 0;
+      }
+    }
+  }
+
+  el.innerHTML = `
+    <div class="summary-stat">
+      <span class="summary-stat-value" style="color:var(--cyan)">${userMsgs.length}</span>
+      <span class="summary-stat-label">messages</span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat-value" style="color:var(--green)">${toolCalls.length}</span>
+      <span class="summary-stat-label">tool calls</span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat-value" style="color:var(--purple)">${formatTokens(totalInput + totalOutput)}</span>
+      <span class="summary-stat-label">tokens</span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat-value" style="color:var(--gold)">${formatCost(totalCost)}</span>
+      <span class="summary-stat-label">cost</span>
+    </div>
+    <div class="summary-stat">
+      <span class="summary-stat-value" style="color:var(--text-secondary)">${formatDuration(totalDuration)}</span>
+      <span class="summary-stat-label">api time</span>
+    </div>
+  `;
+}
+
+// ---- RENDER TIMELINE ----
+function renderTimeline(events, meta) {
+  const el = document.getElementById('timeline');
+  el.innerHTML = '';
+
+  // Group into turns: each turn starts with a user message (non-tool-result) and ends with a result
+  const turns = [];
+  let currentTurn = null;
+  const baseTs = events[0]?._audit_timestamp || meta?.createdAt;
+
+  for (const evt of events) {
+    if (evt.type === 'user' && !isToolResult(evt)) {
+      // Start new turn
+      if (currentTurn) turns.push(currentTurn);
+      currentTurn = { events: [evt] };
+    } else if (currentTurn) {
+      currentTurn.events.push(evt);
+      if (evt.type === 'result') {
+        turns.push(currentTurn);
+        currentTurn = null;
+      }
+    } else {
+      // Events before first user message (system init, etc.)
+      if (!turns.length || turns[turns.length - 1].events.some(e => e.type === 'result')) {
+        // Orphan events - create a system-only turn
+        if (!currentTurn) currentTurn = { events: [evt], systemOnly: true };
+        else currentTurn.events.push(evt);
+      }
+    }
+  }
+  if (currentTurn) turns.push(currentTurn);
+
+  for (let i = 0; i < turns.length; i++) {
+    const turn = turns[i];
+    const turnEl = renderTurn(turn, i, baseTs);
+    el.appendChild(turnEl);
+  }
+}
+
+function renderTurn(turn, index, baseTs) {
+  const div = document.createElement('div');
+  div.className = 'turn';
+  div.style.animationDelay = `${index * 0.05}s`;
+
+  // Dot
+  const dot = document.createElement('div');
+  dot.className = 'turn-dot' + (turn.systemOnly ? ' system-only' : '');
+  div.appendChild(dot);
+
+  const card = document.createElement('div');
+  card.className = 'turn-card';
+
+  // Find the user message for preview
+  const userEvt = turn.events.find(e => e.type === 'user' && !isToolResult(e));
+  const resultEvt = turn.events.find(e => e.type === 'result');
+  const userContent = userEvt ? getUserMessageContent(userEvt) : '';
+  const preview = truncate(userContent || (turn.systemOnly ? 'System initialization' : ''), 80);
+  const ts = turn.events[0]?._audit_timestamp;
+
+  // Header
+  const header = document.createElement('div');
+  header.className = 'turn-header';
+  header.innerHTML = `
+    <span class="turn-number">#${index + 1}</span>
+    <span class="turn-preview">${escapeHtml(preview)}</span>
+    ${ts ? `<span class="turn-timestamp">${relativeTime(ts, baseTs)}</span>` : ''}
+    ${resultEvt ? `<span class="turn-cost">${formatCost(resultEvt.total_cost_usd)}</span>` : ''}
+    <span class="turn-expand-icon">&#9654;</span>
+  `;
+
+  const body = document.createElement('div');
+  body.className = 'turn-body';
+
+  header.addEventListener('click', () => {
+    header.classList.toggle('open');
+    body.classList.toggle('open');
+  });
+
+  // Render each event in the turn
+  // Deduplicate assistant messages: group by message ID, merge content
+  const mergedEvents = mergeAssistantEvents(turn.events);
+
+  for (const evt of mergedEvents) {
+    const block = renderEvent(evt, baseTs);
+    if (block) body.appendChild(block);
+  }
+
+  card.appendChild(header);
+  card.appendChild(body);
+  div.appendChild(card);
+  return div;
+}
+
+function mergeAssistantEvents(events) {
+  const result = [];
+  const assistantMsgMap = new Map();
+
+  for (const evt of events) {
+    if (evt.type === 'assistant' && evt.message?.id) {
+      const msgId = evt.message.id;
+      if (assistantMsgMap.has(msgId)) {
+        // Merge content into existing
+        const existing = assistantMsgMap.get(msgId);
+        if (evt.message.content) {
+          existing._mergedContent = existing._mergedContent || [...(existing.message.content || [])];
+          existing._mergedContent.push(...evt.message.content);
+        }
+      } else {
+        const clone = { ...evt, _mergedContent: [...(evt.message.content || [])] };
+        assistantMsgMap.set(msgId, clone);
+        result.push(clone);
+      }
+    } else {
+      result.push(evt);
+    }
+  }
+
+  return result;
+}
+
+function renderEvent(evt, baseTs) {
+  const type = evt.type;
+
+  if (type === 'user') {
+    if (isToolResult(evt)) return renderToolResult(evt, baseTs);
+    return renderUserMessage(evt, baseTs);
+  }
+  if (type === 'assistant') return renderAssistantMessage(evt, baseTs);
+  if (type === 'system') {
+    if (evt.subtype === 'permission_request') return renderPermissionRequest(evt, baseTs);
+    if (evt.subtype === 'permission_response') return renderPermissionResponse(evt, baseTs);
+    if (evt.subtype === 'init') return null; // Skip init in turn body (shown in header)
+    return null;
+  }
+  if (type === 'result') return renderResult(evt, baseTs);
+  if (type === 'tool_use_summary') return renderToolSummary(evt, baseTs);
+  if (type === 'rate_limit_event') return null; // Skip rate limits
+  return null;
+}
+
+function renderUserMessage(evt, baseTs) {
+  const block = document.createElement('div');
+  block.className = 'event-block user';
+  const content = getUserMessageContent(evt);
+  block.innerHTML = `
+    <div class="event-label user">
+      USER
+      <span class="event-ts">${relativeTime(evt._audit_timestamp, baseTs)}</span>
+    </div>
+    <div class="assistant-text">${renderMarkdown(content)}</div>
+  `;
+  return block;
+}
+
+function renderToolResult(evt, baseTs) {
+  const block = document.createElement('div');
+  block.className = 'event-block tool-result';
+  const content = getUserMessageContent(evt);
+  const id = 'tr-' + Math.random().toString(36).slice(2);
+
+  // Try to parse as JSON for pretty display
+  let displayContent;
+  try {
+    const parsed = JSON.parse(content);
+    displayContent = JSON.stringify(parsed, null, 2);
+  } catch {
+    displayContent = content;
+  }
+
+  const truncatedContent = displayContent.length > 500
+    ? displayContent.slice(0, 500) + '\n... [truncated]'
+    : displayContent;
+
+  block.innerHTML = `
+    <div class="event-label tool" style="color: var(--green-dim)">
+      TOOL RESULT
+      <span class="event-ts">${relativeTime(evt._audit_timestamp, baseTs)}</span>
+    </div>
+    <div class="tool-header" onclick="toggleDetail('${id}', this)">
+      <span class="tool-expand" id="${id}-arrow">&#9654;</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--text-dim)">
+        ${escapeHtml(truncate(content, 100))}
+      </span>
+    </div>
+    <div class="tool-detail" id="${id}">
+      <div class="tool-result-content">${escapeHtml(displayContent)}</div>
+    </div>
+  `;
+  return block;
+}
+
+function renderAssistantMessage(evt, baseTs) {
+  const content = evt._mergedContent || evt.message?.content || [];
+  if (!content.length) return null;
+
+  const frag = document.createDocumentFragment();
+
+  for (const item of content) {
+    if (item.type === 'text' && item.text) {
+      const block = document.createElement('div');
+      block.className = 'event-block assistant';
+      block.innerHTML = `
+        <div class="event-label assistant">
+          ASSISTANT
+          <span class="event-ts">${relativeTime(evt._audit_timestamp, baseTs)}</span>
+        </div>
+        <div class="assistant-text">${renderMarkdown(item.text)}</div>
+      `;
+      frag.appendChild(block);
+    } else if (item.type === 'thinking' && item.thinking) {
+      const id = 'think-' + Math.random().toString(36).slice(2);
+      const block = document.createElement('div');
+      block.className = 'event-block thinking';
+      block.innerHTML = `
+        <div class="event-label thinking">
+          THINKING
+          <span class="event-ts">${relativeTime(evt._audit_timestamp, baseTs)}</span>
+        </div>
+        <div class="thinking-toggle" onclick="toggleDetail('${id}', this)">
+          <span class="tool-expand" id="${id}-arrow">&#9654;</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--text-dim)">
+            ${escapeHtml(truncate(item.thinking, 120))}
+          </span>
+        </div>
+        <div class="thinking-text" id="${id}">${escapeHtml(item.thinking)}</div>
+      `;
+      frag.appendChild(block);
+    } else if (item.type === 'tool_use') {
+      const id = 'tool-' + Math.random().toString(36).slice(2);
+      const block = document.createElement('div');
+      block.className = 'event-block tool';
+      block.innerHTML = `
+        <div class="event-label tool">
+          TOOL CALL
+          <span class="event-ts">${relativeTime(evt._audit_timestamp, baseTs)}</span>
+        </div>
+        <div class="tool-header" onclick="toggleDetail('${id}', this)">
+          <span class="tool-expand" id="${id}-arrow">&#9654;</span>
+          <span class="tool-name">${escapeHtml(item.name)}</span>
+        </div>
+        <div class="tool-detail" id="${id}">
+          <div class="tool-json-label">Input</div>
+          <div class="tool-json">${escapeHtml(formatJson(item.input))}</div>
+        </div>
+      `;
+      frag.appendChild(block);
+    }
+  }
+
+  return frag;
+}
+
+function renderPermissionRequest(evt, baseTs) {
+  const block = document.createElement('div');
+  block.className = 'event-block permission';
+  block.innerHTML = `
+    <div class="event-label permission">
+      PERMISSION REQUEST
+      <span class="event-ts">${relativeTime(evt._audit_timestamp, baseTs)}</span>
+    </div>
+    <div class="permission-row">
+      <span style="color:var(--amber)">&#9888;</span>
+      <span class="permission-tool-name">${escapeHtml(evt.tool_name || '')}</span>
+    </div>
+  `;
+  return block;
+}
+
+function renderPermissionResponse(evt, baseTs) {
+  const granted = evt.granted;
+  const block = document.createElement('div');
+  block.className = 'event-block permission';
+  block.innerHTML = `
+    <div class="event-label permission">
+      PERMISSION ${granted ? 'GRANTED' : 'DENIED'}
+      <span class="event-ts">${relativeTime(evt._audit_timestamp, baseTs)}</span>
+    </div>
+    <div class="permission-row">
+      <span class="${granted ? 'permission-granted' : 'permission-denied'}">${granted ? '&#10003;' : '&#10007;'}</span>
+      <span class="permission-tool-name">${escapeHtml(evt.tool_name || '')}</span>
+      <span class="permission-decision ${granted ? 'granted' : 'denied'}">${evt.decision || (granted ? 'allowed' : 'denied')}</span>
+    </div>
+  `;
+  return block;
+}
+
+function renderResult(evt, baseTs) {
+  const block = document.createElement('div');
+  block.className = 'event-block result';
+
+  let tokensHtml = '';
+  if (evt.modelUsage) {
+    for (const [model, usage] of Object.entries(evt.modelUsage)) {
+      tokensHtml += `
+        <div class="result-item">
+          <span class="result-item-label">${escapeHtml(model)}</span>
+          <span class="result-item-value" style="color:var(--text-secondary);font-size:0.7rem">
+            in:${formatTokens(usage.inputTokens)} out:${formatTokens(usage.outputTokens)} cache:${formatTokens(usage.cacheReadInputTokens)}
+          </span>
+        </div>`;
+    }
+  }
+
+  block.innerHTML = `
+    <div class="event-label result">
+      RESULT &mdash; ${evt.subtype === 'success' ? 'SUCCESS' : evt.subtype?.toUpperCase() || 'DONE'}
+      <span class="event-ts">${relativeTime(evt._audit_timestamp, baseTs)}</span>
+    </div>
+    <div class="result-grid">
+      <div class="result-item">
+        <span class="result-item-label">Status</span>
+        <span class="result-item-value ${evt.is_error ? 'error' : 'success'}">${evt.is_error ? 'ERROR' : 'SUCCESS'}</span>
+      </div>
+      <div class="result-item">
+        <span class="result-item-label">Duration</span>
+        <span class="result-item-value cyan">${formatDuration(evt.duration_ms || 0)}</span>
+      </div>
+      <div class="result-item">
+        <span class="result-item-label">API Time</span>
+        <span class="result-item-value" style="color:var(--text-secondary)">${formatDuration(evt.duration_api_ms || 0)}</span>
+      </div>
+      <div class="result-item">
+        <span class="result-item-label">Cost</span>
+        <span class="result-item-value gold">${formatCost(evt.total_cost_usd)}</span>
+      </div>
+      <div class="result-item">
+        <span class="result-item-label">Turns</span>
+        <span class="result-item-value" style="color:var(--text-secondary)">${evt.num_turns || '-'}</span>
+      </div>
+      ${tokensHtml}
+    </div>
+  `;
+  return block;
+}
+
+function renderToolSummary(evt, baseTs) {
+  const block = document.createElement('div');
+  block.className = 'event-block tool-summary';
+  block.innerHTML = `<div class="tool-summary-text">&#9670; ${escapeHtml(evt.summary || '')}</div>`;
+  return block;
+}
+
+// ---- TOGGLE HELPERS ----
+function toggleDetail(id, headerEl) {
+  const detail = document.getElementById(id);
+  const arrow = document.getElementById(id + '-arrow');
+  if (detail.classList.contains('open')) {
+    detail.classList.remove('open');
+    if (arrow) arrow.classList.remove('open');
+  } else {
+    detail.classList.add('open');
+    if (arrow) arrow.classList.add('open');
+  }
+}
+
+// ---- TOOLS PANEL ----
+
+function buildToolCatalog(metadata, events) {
+  // Build a map of all tools with their definitions from remoteMcpServersConfig
+  const catalog = []; // { serverName, serverUuid, name, description, inputSchema, usageCount, usages }
+
+  // Collect tool usages from audit events
+  const toolUsages = {}; // toolName -> [{timestamp, input, turnIndex}]
+  const turns = buildTurnsList(events);
+  for (let ti = 0; ti < turns.length; ti++) {
+    for (const evt of turns[ti].events) {
+      if (evt.type === 'assistant') {
+        const content = evt._mergedContent || evt.message?.content || [];
+        for (const item of content) {
+          if (item.type === 'tool_use') {
+            if (!toolUsages[item.name]) toolUsages[item.name] = [];
+            toolUsages[item.name].push({
+              timestamp: evt._audit_timestamp,
+              input: item.input,
+              turnIndex: ti
+            });
+          }
+        }
+      }
+    }
+  }
+
+  // From remoteMcpServersConfig
+  const servers = metadata?.remoteMcpServersConfig || [];
+  for (const server of servers) {
+    for (const tool of (server.tools || [])) {
+      catalog.push({
+        serverName: server.name,
+        serverUuid: server.uuid,
+        name: tool.name,
+        description: tool.description || '',
+        inputSchema: tool.inputSchema || {},
+        usages: toolUsages[tool.name] || [],
+      });
+    }
+  }
+
+  // Also add built-in tools from the init event that aren't MCP tools
+  const initEvent = events.find(e => e.type === 'system' && e.subtype === 'init');
+  const allToolNames = initEvent?.tools || [];
+  const catalogNames = new Set(catalog.map(t => t.name));
+  for (const toolName of allToolNames) {
+    // Skip mcp__ prefixed tools (they're covered by remoteMcpServersConfig)
+    if (toolName.startsWith('mcp__')) {
+      // Check if the actual tool name (after mcp__uuid__) is already in catalog
+      const parts = toolName.slice(5);
+      const sepIdx = parts.indexOf('__');
+      if (sepIdx !== -1) {
+        const actualName = parts.slice(sepIdx + 2);
+        if (catalogNames.has(actualName)) continue;
+      }
+      continue; // Skip MCP tools without definitions
+    }
+    if (!catalogNames.has(toolName)) {
+      catalog.push({
+        serverName: 'Built-in',
+        serverUuid: null,
+        name: toolName,
+        description: '',
+        inputSchema: {},
+        usages: toolUsages[toolName] || [],
+      });
+    }
+  }
+
+  return catalog;
+}
+
+function buildTurnsList(events) {
+  const turns = [];
+  let currentTurn = null;
+  for (const evt of events) {
+    if (evt.type === 'user' && !isToolResult(evt)) {
+      if (currentTurn) turns.push(currentTurn);
+      currentTurn = { events: [evt] };
+    } else if (currentTurn) {
+      currentTurn.events.push(evt);
+      if (evt.type === 'result') {
+        turns.push(currentTurn);
+        currentTurn = null;
+      }
+    } else {
+      if (!currentTurn) currentTurn = { events: [evt], systemOnly: true };
+      else currentTurn.events.push(evt);
+    }
+  }
+  if (currentTurn) turns.push(currentTurn);
+  return turns;
+}
+
+function renderToolsPanel(metadata, events) {
+  const catalog = buildToolCatalog(metadata, events);
+  const baseTs = events[0]?._audit_timestamp || metadata?.createdAt;
+
+  // Group by server
+  const groups = {};
+  for (const tool of catalog) {
+    if (!groups[tool.serverName]) groups[tool.serverName] = [];
+    groups[tool.serverName].push(tool);
+  }
+
+  // Sort groups: Built-in last
+  const sortedGroupNames = Object.keys(groups).sort((a, b) => {
+    if (a === 'Built-in') return 1;
+    if (b === 'Built-in') return -1;
+    return a.localeCompare(b);
+  });
+
+  const sidebar = document.getElementById('toolsSidebar');
+  sidebar.innerHTML = '';
+
+  for (const groupName of sortedGroupNames) {
+    const groupTools = groups[groupName];
+    const groupEl = document.createElement('div');
+    groupEl.className = 'tools-sidebar-group';
+
+    const header = document.createElement('div');
+    header.className = 'tools-sidebar-group-header';
+    header.innerHTML = `
+      <span class="arrow">&#9654;</span>
+      ${escapeHtml(groupName)}
+      <span class="tools-sidebar-group-count">${groupTools.length}</span>
+    `;
+
+    const items = document.createElement('div');
+    items.className = 'tools-sidebar-items';
+
+    header.addEventListener('click', () => {
+      header.classList.toggle('open');
+      items.classList.toggle('open');
+    });
+
+    for (const tool of groupTools) {
+      const item = document.createElement('div');
+      item.className = 'tools-sidebar-item';
+      item.innerHTML = escapeHtml(tool.name) +
+        (tool.usages.length > 0 ? `<span class="usage-dot" title="Used ${tool.usages.length} time(s)"></span>` : '');
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.tools-sidebar-item.active').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        renderToolDetail(tool, baseTs);
+      });
+      items.appendChild(item);
+    }
+
+    groupEl.appendChild(header);
+    groupEl.appendChild(items);
+    sidebar.appendChild(groupEl);
+  }
+
+  // Auto-expand first group
+  const firstHeader = sidebar.querySelector('.tools-sidebar-group-header');
+  if (firstHeader) {
+    firstHeader.classList.add('open');
+    firstHeader.nextElementSibling.classList.add('open');
+  }
+}
+
+function renderToolDetail(tool, baseTs) {
+  const el = document.getElementById('toolsDetail');
+
+  let html = '';
+
+  // Header
+  html += '<div class="td-header">';
+  html += `<div class="td-name">${escapeHtml(tool.name)}</div>`;
+  html += `<span class="td-server-badge">${escapeHtml(tool.serverName)}</span>`;
+  html += '</div>';
+
+  // Description
+  if (tool.description) {
+    html += '<div class="td-section">';
+    html += '<div class="td-section-title">Description</div>';
+    html += `<div class="td-description">${formatToolDescription(tool.description)}</div>`;
+    html += '</div>';
+  }
+
+  // Parameters
+  const schema = tool.inputSchema;
+  if (schema.properties && Object.keys(schema.properties).length > 0) {
+    html += '<div class="td-section">';
+    html += '<div class="td-section-title">Parameters</div>';
+    html += renderParamsTable(schema.properties, schema.required || [], 0);
+    html += '</div>';
+  }
+
+  // Session usage
+  html += '<div class="td-section">';
+  html += '<div class="td-section-title">Session Usage</div>';
+  if (tool.usages.length === 0) {
+    html += '<div class="td-usage-count">Not called in this session</div>';
+  } else {
+    html += `<div class="td-usage-count">Called <strong>${tool.usages.length}</strong> time${tool.usages.length > 1 ? 's' : ''}</div>`;
+    for (const usage of tool.usages) {
+      const preview = truncate(JSON.stringify(usage.input), 80);
+      html += `<div class="td-usage-card" onclick="switchToTimelineAndScroll(${usage.turnIndex})">
+        <span class="td-usage-card-ts">${relativeTime(usage.timestamp, baseTs)}</span>
+        <span class="td-usage-card-preview">${escapeHtml(preview)}</span>
+        <span class="td-usage-card-link">view &#8594;</span>
+      </div>`;
+    }
+  }
+  html += '</div>';
+
+  el.innerHTML = html;
+}
+
+function formatToolDescription(desc) {
+  // Detect sections like "Args:", "Returns:", "Examples:", etc.
+  let html = '';
+  const lines = desc.split('\n');
+  let inSection = false;
+
+  for (const line of lines) {
+    const sectionMatch = line.match(/^(Args|Returns|Examples|CONTENT TYPES|RECIPIENT FORMATS|DRAFT REPLIES|GMAIL SEARCH SYNTAX|PAGINATION|Error Handling|Don't use when|Use when):/i);
+    if (sectionMatch) {
+      html += `<span class="desc-section-label">${escapeHtml(line)}</span>`;
+      inSection = true;
+    } else {
+      // Inline code formatting
+      let processed = escapeHtml(line);
+      // Wrap things in quotes or backtick-like patterns with <code>
+      processed = processed.replace(/&#x27;([^&#]+?)&#x27;/g, '<code>$1</code>');
+      processed = processed.replace(/&quot;([^&]+?)&quot;/g, '<code>$1</code>');
+      html += processed + '\n';
+    }
+  }
+
+  return html;
+}
+
+function renderParamsTable(properties, required, depth) {
+  let html = '<table class="params-table">';
+  if (depth === 0) {
+    html += '<thead><tr><th>Name</th><th>Type</th><th>Req?</th><th>Description</th></tr></thead>';
+  }
+  html += '<tbody>';
+
+  for (const [name, prop] of Object.entries(properties)) {
+    const isRequired = required.includes(name);
+    const type = prop.type || (prop.enum ? 'enum' : '?');
+    const nameClass = depth > 0 ? 'param-name nested' : 'param-name';
+
+    html += '<tr>';
+    html += `<td><span class="${nameClass}" style="padding-left:${depth * 1}rem">${depth > 0 ? '<span style="color:var(--text-muted)">└ </span>' : ''}${escapeHtml(name)}</span></td>`;
+    html += `<td><span class="param-type">${escapeHtml(type)}</span>`;
+    if (prop.default !== undefined) {
+      html += `<br><span class="param-default">default: ${escapeHtml(String(prop.default))}</span>`;
+    }
+    html += '</td>';
+    html += `<td><span class="${isRequired ? 'param-required' : 'param-optional'}">${isRequired ? '&#10003;' : ''}</span></td>`;
+    html += `<td><span class="param-desc">${escapeHtml(prop.description || '')}</span>`;
+    if (prop.enum) {
+      html += '<div class="param-enum-tags">';
+      for (const val of prop.enum) {
+        html += `<span class="param-enum-tag">${escapeHtml(String(val))}</span>`;
+      }
+      html += '</div>';
+    }
+    html += '</td>';
+    html += '</tr>';
+
+    // Recurse into nested object properties
+    if (prop.type === 'object' && prop.properties) {
+      const nestedRequired = prop.required || [];
+      for (const [subName, subProp] of Object.entries(prop.properties)) {
+        const subIsRequired = nestedRequired.includes(subName);
+        const subType = subProp.type || (subProp.enum ? 'enum' : '?');
+        html += '<tr>';
+        html += `<td><span class="param-name" style="padding-left:${(depth + 1) * 1}rem"><span style="color:var(--text-muted)">└ </span>${escapeHtml(subName)}</span></td>`;
+        html += `<td><span class="param-type">${escapeHtml(subType)}</span>`;
+        if (subProp.default !== undefined) {
+          html += `<br><span class="param-default">default: ${escapeHtml(String(subProp.default))}</span>`;
+        }
+        html += '</td>';
+        html += `<td><span class="${subIsRequired ? 'param-required' : 'param-optional'}">${subIsRequired ? '&#10003;' : ''}</span></td>`;
+        html += `<td><span class="param-desc">${escapeHtml(subProp.description || '')}</span>`;
+        if (subProp.enum) {
+          html += '<div class="param-enum-tags">';
+          for (const val of subProp.enum) {
+            html += `<span class="param-enum-tag">${escapeHtml(String(val))}</span>`;
+          }
+          html += '</div>';
+        }
+        html += '</td>';
+        html += '</tr>';
+
+        // One more level of nesting
+        if (subProp.type === 'object' && subProp.properties) {
+          const subSubRequired = subProp.required || [];
+          for (const [ssName, ssProp] of Object.entries(subProp.properties)) {
+            const ssIsRequired = subSubRequired.includes(ssName);
+            const ssType = ssProp.type || (ssProp.enum ? 'enum' : '?');
+            html += '<tr>';
+            html += `<td><span class="param-name" style="padding-left:${(depth + 2) * 1}rem"><span style="color:var(--text-muted)">└ </span>${escapeHtml(ssName)}</span></td>`;
+            html += `<td><span class="param-type">${escapeHtml(ssType)}</span></td>`;
+            html += `<td><span class="${ssIsRequired ? 'param-required' : 'param-optional'}">${ssIsRequired ? '&#10003;' : ''}</span></td>`;
+            html += `<td><span class="param-desc">${escapeHtml(ssProp.description || '')}</span></td>`;
+            html += '</tr>';
+          }
+        }
+      }
+    }
+  }
+
+  html += '</tbody></table>';
+  return html;
+}
+
+// ---- SKILLS PANEL ----
+function renderSkillsPanel(metadata, events) {
+  const el = document.getElementById('skillsPanel');
+
+  // Get data from init event
+  const initEvent = events.find(e => e.type === 'system' && e.subtype === 'init');
+  const skills = initEvent?.skills || [];
+  const plugins = initEvent?.plugins || [];
+  const slashCommands = initEvent?.slash_commands || [];
+  const baseTs = events[0]?._audit_timestamp || metadata?.createdAt;
+
+  // Count skill invocations from audit (Skill tool calls)
+  const skillUsages = {};
+  const turns = buildTurnsList(events);
+  for (let ti = 0; ti < turns.length; ti++) {
+    for (const evt of turns[ti].events) {
+      if (evt.type === 'assistant') {
+        const content = evt._mergedContent || evt.message?.content || [];
+        for (const item of content) {
+          if (item.type === 'tool_use' && item.name === 'Skill') {
+            const skillName = item.input?.skill || item.input?.name || 'unknown';
+            if (!skillUsages[skillName]) skillUsages[skillName] = [];
+            skillUsages[skillName].push({ timestamp: evt._audit_timestamp, input: item.input, turnIndex: ti });
+          }
+        }
+      }
+    }
+  }
+
+  // Build plugin map: plugin name -> path
+  const pluginMap = {};
+  for (const p of plugins) {
+    pluginMap[p.name] = p.path;
+  }
+
+  // Group skills by plugin prefix
+  const grouped = {};
+  for (const skill of skills) {
+    const colonIdx = skill.indexOf(':');
+    const pluginName = colonIdx !== -1 ? skill.slice(0, colonIdx) : null;
+    const skillShort = colonIdx !== -1 ? skill.slice(colonIdx + 1) : skill;
+    const groupKey = pluginName || '_ungrouped';
+    if (!grouped[groupKey]) grouped[groupKey] = [];
+    grouped[groupKey].push({ fullName: skill, shortName: skillShort, pluginName });
+  }
+
+  // Built-in slash commands (not in skills list)
+  const skillSet = new Set(skills);
+  const builtinCommands = slashCommands.filter(c => !skillSet.has(c));
+  if (builtinCommands.length > 0) {
+    grouped['_builtin'] = builtinCommands.map(c => ({ fullName: c, shortName: c, pluginName: null }));
+  }
+
+  let html = '';
+
+  // Render plugin-based skill groups first
+  const groupOrder = Object.keys(grouped).sort((a, b) => {
+    if (a === '_builtin') return 1;
+    if (b === '_builtin') return -1;
+    if (a === '_ungrouped') return 1;
+    if (b === '_ungrouped') return -1;
+    return a.localeCompare(b);
+  });
+
+  for (const groupKey of groupOrder) {
+    const items = grouped[groupKey];
+    const isBuiltin = groupKey === '_builtin';
+    const isUngrouped = groupKey === '_ungrouped';
+
+    const groupLabel = isBuiltin ? 'Built-in Commands' : isUngrouped ? 'Other Skills' : groupKey;
+    const pluginPath = pluginMap[groupKey] || '';
+
+    html += '<div class="skills-group">';
+    html += `<div class="skills-group-header">
+      ${escapeHtml(groupLabel)}
+      ${pluginPath ? `<span class="plugin-path">${escapeHtml(pluginPath)}</span>` : ''}
+    </div>`;
+
+    for (const item of items) {
+      const usages = skillUsages[item.shortName] || skillUsages[item.fullName] || [];
+      html += `<div class="skill-card">
+        <span class="skill-card-icon">${isBuiltin ? '&#9881;' : '&#9889;'}</span>
+        <div class="skill-card-body">
+          <div class="skill-card-name">${escapeHtml(item.shortName)}</div>
+          ${!isBuiltin ? `<div class="skill-card-fullname">/${escapeHtml(item.fullName)}</div>` : ''}
+        </div>
+        <div class="skill-card-meta">
+          ${usages.length > 0 ? `<span class="skill-card-usage">used ${usages.length}x</span>` : ''}
+          <span class="skill-card-type ${isBuiltin ? 'builtin' : 'skill'}">${isBuiltin ? 'built-in' : 'skill'}</span>
+        </div>
+      </div>`;
+    }
+
+    html += '</div>';
+  }
+
+  if (!html) {
+    html = '<div style="color:var(--text-muted);font-family:JetBrains Mono,monospace;font-size:0.8rem;padding:2rem;text-align:center">No skills or slash commands found in this session</div>';
+  }
+
+  el.innerHTML = html;
+}
+</script>
+</body>
+</html>
